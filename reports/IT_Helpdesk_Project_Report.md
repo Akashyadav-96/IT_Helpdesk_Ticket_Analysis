@@ -18,7 +18,7 @@
 | Clean dataset | `data/processed/helpdesk_cleaned.csv` |
 | Report date | 15 December 2026 |
 | GitHub | https://github.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis/tree/main |
-| Live dashboard | https://akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis/ |
+| Live demo (deploy link) | https://akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis/ |
 
 > The dataset is synthetic and is not presented as verified enterprise production data. Reported counts and percentages describe this supplied dataset only.
 

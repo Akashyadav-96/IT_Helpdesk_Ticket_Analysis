@@ -206,6 +206,14 @@ cover_table = table(
                 styles["Body"],
             ),
         ],
+        [
+            "Live demo",
+            Paragraph(
+                '<link href="https://akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis/">'
+                "https://akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis/</link>",
+                styles["Body"],
+            ),
+        ],
     ],
     widths=[42 * mm, 111 * mm],
 )
@@ -217,12 +225,6 @@ story += [
         "Findings are descriptive and should not be interpreted as live "
         "enterprise performance or predictive forecasts.",
         styles["Body"],
-    ),
-    Spacer(1, 8 * mm),
-    Paragraph(
-        '<link href="https://akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis/">'
-        "Live dashboard: akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis</link>",
-        styles["CoverSubtitle"],
     ),
     PageBreak(),
 ]
