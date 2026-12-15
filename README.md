@@ -103,7 +103,8 @@ python -m streamlit run app.py
 ```
 
 ### Project deliverables
-- [Dashboard walkthrough video](reports/helpdesk_dashboard_demo.webm)
+- [Live GitHub Pages dashboard](https://akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis/)
+- [Walkthrough video of the same GitHub Pages dashboard](reports/helpdesk_dashboard_demo.webm)
 - [Project report (PDF)](reports/IT_Helpdesk_Project_Report.pdf)
 - [Project report (Markdown)](reports/IT_Helpdesk_Project_Report.md)
 

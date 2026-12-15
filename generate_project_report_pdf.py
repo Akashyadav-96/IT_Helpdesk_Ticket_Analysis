@@ -215,10 +215,10 @@ cover_table = table(
             ),
         ],
         [
-            "Dashboard walkthrough",
+            "GitHub Pages walkthrough",
             Paragraph(
                 '<link href="https://github.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis/blob/main/reports/helpdesk_dashboard_demo.webm">'
-                "Watch or download the 18.8-second video</link>",
+                "Watch the same GitHub Pages dashboard (20.1-second video)</link>",
                 styles["Body"],
             ),
         ],
