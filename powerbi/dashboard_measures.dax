@@ -1,0 +1,75 @@
+-- ============================================================================
+-- File: dashboard_measures.dax
+-- Project: IT Help-Desk Ticket Analysis
+-- Table: helpdesk_cleaned (imported from data/processed/helpdesk_cleaned.csv
+--        or Oracle view VW_HELPDESK_TICKET_ANALYTICS)
+-- ============================================================================
+
+-- 1. Total Tickets
+Total Tickets =
+COUNTROWS ( 'helpdesk_cleaned' )
+
+-- 2. Resolved Tickets (Resolved or Closed)
+Resolved Tickets =
+CALCULATE (
+    COUNTROWS ( 'helpdesk_cleaned' ),
+    'helpdesk_cleaned'[Ticket_Status] IN { "Resolved", "Closed" }
+)
+
+-- 3. Open Tickets (Unresolved: Open or In Progress)
+Open Tickets =
+CALCULATE (
+    COUNTROWS ( 'helpdesk_cleaned' ),
+    'helpdesk_cleaned'[Ticket_Status] IN { "Open", "In Progress" }
+)
+
+-- 4. Average Resolution Hours (only for Resolved/Closed tickets with non-blank hours)
+Average Resolution Hours =
+CALCULATE (
+    AVERAGE ( 'helpdesk_cleaned'[Resolution_Hours] ),
+    'helpdesk_cleaned'[Ticket_Status] IN { "Resolved", "Closed" }
+)
+
+-- 5. SLA Breach Count
+SLA Breach Count =
+CALCULATE (
+    COUNTROWS ( 'helpdesk_cleaned' ),
+    'helpdesk_cleaned'[SLA_Status] = "Breached"
+)
+
+-- 6. SLA Met Count (supporting measure)
+SLA Met Count =
+CALCULATE (
+    COUNTROWS ( 'helpdesk_cleaned' ),
+    'helpdesk_cleaned'[SLA_Status] = "Met"
+)
+
+-- 7. SLA Breach Percentage (out of Resolved/Closed tickets)
+SLA Breach Percentage =
+DIVIDE ( [SLA Breach Count], [Resolved Tickets], 0 )
+
+-- 8. Reopened Ticket Count
+Reopened Ticket Count =
+CALCULATE (
+    COUNTROWS ( 'helpdesk_cleaned' ),
+    'helpdesk_cleaned'[Is_Reopened] = TRUE ()
+)
+
+-- 9. Reopened Ticket Percentage (supporting measure)
+Reopened Ticket Percentage =
+DIVIDE ( [Reopened Ticket Count], [Total Tickets], 0 )
+
+-- 10. Weekend Ticket Count (supporting measure)
+Weekend Ticket Count =
+CALCULATE (
+    COUNTROWS ( 'helpdesk_cleaned' ),
+    'helpdesk_cleaned'[Is_Weekend] = TRUE ()
+)
+
+-- 11. Overdue Open Tickets (supporting measure)
+Overdue Open Tickets =
+CALCULATE (
+    COUNTROWS ( 'helpdesk_cleaned' ),
+    'helpdesk_cleaned'[Ticket_Status] IN { "Open", "In Progress" },
+    'helpdesk_cleaned'[Is_Overdue] = TRUE ()
+)

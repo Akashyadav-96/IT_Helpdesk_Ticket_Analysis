@@ -1,0 +1,33 @@
+IT HELP-DESK TICKET ANALYSIS - EXECUTIVE SUMMARY
+=======================================================
+Raw Records Loaded          : 1015
+Duplicates Removed          : 15
+Invalid Records Excluded    : 10
+Clean Tickets Analysed      : 990
+
+KEY PERFORMANCE INDICATORS
+-------------------------------------------------------
+Total Clean Tickets         : 990
+Resolved / Closed Tickets   : 825
+Unresolved (Open/In Prog.)  : 165 (Overdue: 165)
+Average Resolution Time     : 8.86 hours
+SLA Met Count               : 635
+SLA Breached Count          : 190
+SLA Breach Percentage       : 23.03%
+Reopened Tickets            : 88 (8.89%)
+Weekend-Created Tickets     : 267 (26.97%)
+Missing Closed_Date (Closed): 10
+
+TOP FINDINGS
+-------------------------------------------------------
+Most Common Category        : Software (230 tickets)
+Most Common Priority        : Medium (409 tickets)
+Department with Most Tickets: Operations (215 tickets)
+Highest Avg Resolution Prio : Low (19.04 hours)
+
+SLA BREACH BY PRIORITY
+-------------------------------------------------------
+  Critical  : 23/67 breached (34.33%) | Avg Res: 2.09 hrs
+  High      : 57/210 breached (27.14%) | Avg Res: 3.66 hrs
+  Medium    : 75/333 breached (22.52%) | Avg Res: 6.94 hrs
+  Low       : 35/215 breached (16.28%) | Avg Res: 19.04 hrs

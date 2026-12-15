@@ -1,0 +1,47 @@
+Ticket_ID,Issue_Type,Details,Action_Taken
+TKT-1812,Duplicate Ticket_ID,Duplicate record removed (kept first occurrence),Removed duplicate row
+TKT-1137,Duplicate Ticket_ID,Duplicate record removed (kept first occurrence),Removed duplicate row
+TKT-1738,Duplicate Ticket_ID,Duplicate record removed (kept first occurrence),Removed duplicate row
+TKT-1412,Duplicate Ticket_ID,Duplicate record removed (kept first occurrence),Removed duplicate row
+TKT-1679,Duplicate Ticket_ID,Duplicate record removed (kept first occurrence),Removed duplicate row
+TKT-1661,Duplicate Ticket_ID,Duplicate record removed (kept first occurrence),Removed duplicate row
+TKT-1522,Duplicate Ticket_ID,Duplicate record removed (kept first occurrence),Removed duplicate row
+TKT-1939,Duplicate Ticket_ID,Duplicate record removed (kept first occurrence),Removed duplicate row
+TKT-1627,Duplicate Ticket_ID,Duplicate record removed (kept first occurrence),Removed duplicate row
+TKT-1974,Duplicate Ticket_ID,Duplicate record removed (kept first occurrence),Removed duplicate row
+TKT-1741,Duplicate Ticket_ID,Duplicate record removed (kept first occurrence),Removed duplicate row
+TKT-1860,Duplicate Ticket_ID,Duplicate record removed (kept first occurrence),Removed duplicate row
+TKT-1637,Duplicate Ticket_ID,Duplicate record removed (kept first occurrence),Removed duplicate row
+TKT-1077,Duplicate Ticket_ID,Duplicate record removed (kept first occurrence),Removed duplicate row
+TKT-1514,Duplicate Ticket_ID,Duplicate record removed (kept first occurrence),Removed duplicate row
+TKT-1321,Invalid Created_Date,Unparseable Created_Date value: 31/02/2026 09:30,Excluded invalid record
+TKT-1416,Invalid Created_Date,Unparseable Created_Date value: INVALID_DATE,Excluded invalid record
+TKT-1655,Invalid Created_Date,Unparseable Created_Date value: 2026-13-45 10:00:00,Excluded invalid record
+TKT-1781,Invalid Date Sequence,Resolved_Date (2026-08-14 03:18:00) precedes Created_Date (2026-08-14 08:18:00),Excluded invalid record
+TKT-1761,Invalid Date Sequence,Resolved_Date (2026-11-27 10:23:00) precedes Created_Date (2026-11-27 14:23:00),Excluded invalid record
+TKT-1609,Invalid Date Sequence,Resolved_Date (2026-06-12 09:27:00) precedes Created_Date (2026-06-12 17:27:00),Excluded invalid record
+TKT-1500,Invalid Priority/Status,"Priority=Critical, Ticket_Status=On Hold",Excluded invalid record
+TKT-1729,Invalid Priority/Status,"Priority=High, Ticket_Status=Cancelled",Excluded invalid record
+TKT-1883,Invalid Priority/Status,"Priority=Unknown, Ticket_Status=Closed",Excluded invalid record
+TKT-1272,Invalid Priority/Status,"Priority=Urgent, Ticket_Status=Closed",Excluded invalid record
+TKT-1747,Missing Department,Department was null,Imputed as 'Unknown'
+TKT-1030,Missing Department,Department was null,Imputed as 'Unknown'
+TKT-1468,Missing Department,Department was null,Imputed as 'Unknown'
+TKT-1913,Missing Department,Department was null,Imputed as 'Unknown'
+TKT-1870,Missing Department,Department was null,Imputed as 'Unknown'
+TKT-1822,Missing Department,Department was null,Imputed as 'Unknown'
+TKT-1260,Missing Assigned_Agent,Assigned_Agent was null,Imputed as 'Unassigned'
+TKT-1353,Missing Assigned_Agent,Assigned_Agent was null,Imputed as 'Unassigned'
+TKT-1368,Missing Assigned_Agent,Assigned_Agent was null,Imputed as 'Unassigned'
+TKT-1839,Missing Assigned_Agent,Assigned_Agent was null,Imputed as 'Unassigned'
+TKT-1700,Missing Assigned_Agent,Assigned_Agent was null,Imputed as 'Unassigned'
+TKT-1185,Missing Closed_Date,Ticket_Status is Closed but Closed_Date is null,Retained as null (never fabricated)
+TKT-1558,Missing Closed_Date,Ticket_Status is Closed but Closed_Date is null,Retained as null (never fabricated)
+TKT-1694,Missing Closed_Date,Ticket_Status is Closed but Closed_Date is null,Retained as null (never fabricated)
+TKT-1042,Missing Closed_Date,Ticket_Status is Closed but Closed_Date is null,Retained as null (never fabricated)
+TKT-1724,Missing Closed_Date,Ticket_Status is Closed but Closed_Date is null,Retained as null (never fabricated)
+TKT-1326,Missing Closed_Date,Ticket_Status is Closed but Closed_Date is null,Retained as null (never fabricated)
+TKT-1497,Missing Closed_Date,Ticket_Status is Closed but Closed_Date is null,Retained as null (never fabricated)
+TKT-1377,Missing Closed_Date,Ticket_Status is Closed but Closed_Date is null,Retained as null (never fabricated)
+TKT-1969,Missing Closed_Date,Ticket_Status is Closed but Closed_Date is null,Retained as null (never fabricated)
+TKT-1048,Missing Closed_Date,Ticket_Status is Closed but Closed_Date is null,Retained as null (never fabricated)
