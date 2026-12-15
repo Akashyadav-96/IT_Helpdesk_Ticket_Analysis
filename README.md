@@ -55,7 +55,7 @@ IT_Helpdesk_Ticket_Analysis/
 │   ├── KPI_Definitions.md                # Standardized KPI & SLA rules
 │   └── ER_Diagram.md                     # Mermaid ER diagram for Oracle schema
 ├── generate_dataset.py                   # Reproducible dataset generator (seed=42)
-├── generate_project_report_pdf.py        # Rebuild the PDF report
+├── build_project_report.py               # Rebuild the PDF report
 ├── requirements.txt                      # Python dependencies
 ├── .gitignore
 └── README.md
