@@ -38,9 +38,9 @@ IT_Helpdesk_Ticket_Analysis/
 │   ├── 04_ticket_analysis.sql            # Operational & trend queries
 │   └── 05_create_views.sql               # Power BI reporting views
 ├── reports/
-│   ├── data_quality_report.csv           # Log of 46 detected data-quality issues
-│   ├── analysis_summary.txt              # Executive KPI summary
-│   └── Project_Report.md                 # Business insights & recommendations
+│   ├── data_quality_report.csv          # Log of 46 detected data-quality issues
+│   ├── analysis_summary.txt             # Executive KPI summary
+│   └── IT_Helpdesk_Project_Report.md   # Academic-style project report
 ├── powerbi/
 │   ├── dashboard_measures.dax            # DAX measures matching Python/SQL KPIs
 │   └── dashboard_instructions.md         # Step-by-step Power BI (.pbix) guide

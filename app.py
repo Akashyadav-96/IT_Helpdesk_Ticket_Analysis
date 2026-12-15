@@ -1,41 +1,22 @@
 """
-IT Help-Desk Ticket Analytics Dashboard (Streamlit)
-----------------------------------------------------
-Interactive dashboard built from data/processed/helpdesk_cleaned.csv.
-Run with: streamlit run app.py
+IT Help-Desk Ticket Analytics Dashboard
 """
 
 import os
+
 import pandas as pd
-import plotly.express as px
 import streamlit as st
 
-st.set_page_config(
-    page_title="IT Help-Desk Ticket Analytics Dashboard",
-    page_icon="🎫",
-    layout="wide",
-)
 
-# Blue, White & Grey styling
-st.markdown(
-    """
-    <style>
-    .main { background-color: #F4F6F9; }
-    .stMetric {
-        background-color: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-left: 4px solid #2B6CB0;
-        padding: 12px 16px;
-        border-radius: 8px;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
+st.set_page_config(
+    page_title="IT Help-Desk Ticket Analytics",
+    page_icon=":material/support_agent:",
+    layout="wide",
 )
 
 
 @st.cache_data
-def load_data():
+def load_data() -> pd.DataFrame:
     base_dir = os.path.dirname(os.path.abspath(__file__))
     csv_path = os.path.join(base_dir, "data", "processed", "helpdesk_cleaned.csv")
     df = pd.read_csv(csv_path)
@@ -43,151 +24,262 @@ def load_data():
     return df
 
 
+def echarts_bar(df: pd.DataFrame, x: str, y: str, alt: str, horizontal: bool = False):
+    if horizontal:
+        axis = {
+            "xAxis": {"type": "value"},
+            "yAxis": {"type": "category", "data": df[x].tolist()},
+        }
+        encode = {"x": y, "y": x}
+    else:
+        axis = {
+            "xAxis": {"type": "category"},
+            "yAxis": {"type": "value"},
+        }
+        encode = {"x": x, "y": y}
+
+    st.echarts_chart(
+        {
+            "tooltip": {"trigger": "axis"},
+            "dataset": {"source": df},
+            **axis,
+            "series": [{"type": "bar", "encode": encode}],
+        },
+        height=300,
+        alt=alt,
+    )
+
+
 df = load_data()
 
-# Header
-st.markdown(
-    "<h1 style='color:#1B365D; margin-bottom:0;'>IT HELP-DESK TICKET ANALYTICS DASHBOARD</h1>"
-    "<p style='color:#64748B; margin-top:4px;'>Operations, IT &amp; Supply Chain | Jun 2026 – Nov 2026</p>",
-    unsafe_allow_html=True,
+st.title("IT help-desk ticket analytics", icon=":material/support_agent:")
+st.caption("Operations, IT and Supply Chain | Jun 2026-Nov 2026")
+
+st.sidebar.header("Filters")
+months = sorted(df["Created_Month"].dropna().unique())
+priorities = ["Critical", "High", "Medium", "Low"]
+departments = sorted(df["Department"].dropna().unique())
+categories = sorted(df["Ticket_Category"].dropna().unique())
+statuses = ["Closed", "Resolved", "In Progress", "Open"]
+
+selected_months = st.sidebar.multiselect("Month", months, default=months, key="month")
+selected_priorities = st.sidebar.multiselect(
+    "Priority", priorities, default=priorities, key="priority"
+)
+selected_departments = st.sidebar.multiselect(
+    "Department", departments, default=departments, key="department"
+)
+selected_categories = st.sidebar.multiselect(
+    "Ticket category", categories, default=categories, key="category"
+)
+selected_statuses = st.sidebar.multiselect(
+    "Ticket status", statuses, default=statuses, key="status"
 )
 
-# Sidebar Slicers
-st.sidebar.header("Interactive Slicers")
-
-months = sorted(df["Created_Month"].dropna().unique().tolist())
-sel_months = st.sidebar.multiselect("Month", months, default=months)
-
-prio_order = ["Critical", "High", "Medium", "Low"]
-sel_prios = st.sidebar.multiselect("Priority", prio_order, default=prio_order)
-
-depts = sorted(df["Department"].dropna().unique().tolist())
-sel_depts = st.sidebar.multiselect("Department", depts, default=depts)
-
-cats = sorted(df["Ticket_Category"].dropna().unique().tolist())
-sel_cats = st.sidebar.multiselect("Ticket Category", cats, default=cats)
-
-statuses = ["Closed", "Resolved", "In Progress", "Open"]
-sel_statuses = st.sidebar.multiselect("Ticket Status", statuses, default=statuses)
-
 filtered = df[
-    df["Created_Month"].isin(sel_months)
-    & df["Priority"].isin(sel_prios)
-    & df["Department"].isin(sel_depts)
-    & df["Ticket_Category"].isin(sel_cats)
-    & df["Ticket_Status"].isin(sel_statuses)
+    df["Created_Month"].isin(selected_months)
+    & df["Priority"].isin(selected_priorities)
+    & df["Department"].isin(selected_departments)
+    & df["Ticket_Category"].isin(selected_categories)
+    & df["Ticket_Status"].isin(selected_statuses)
 ].copy()
 
 resolved = filtered[filtered["Ticket_Status"].isin(["Resolved", "Closed"])]
 unresolved = filtered[filtered["Ticket_Status"].isin(["Open", "In Progress"])]
-
-# KPI Cards
-total_tickets = len(filtered)
 resolved_count = len(resolved)
-open_count = len(unresolved)
-avg_res = round(float(resolved["Resolution_Hours"].mean()), 2) if resolved_count > 0 else 0.0
 breached_count = int((resolved["SLA_Status"] == "Breached").sum())
-sla_breach_pct = round((breached_count / resolved_count) * 100, 2) if resolved_count > 0 else 0.0
-reopened_count = int(filtered["Is_Reopened"].sum()) if "Is_Reopened" in filtered.columns else int((filtered["Reopened_Count"] > 0).sum())
+sla_breach_pct = (
+    round(breached_count / resolved_count * 100, 2) if resolved_count else 0.0
+)
+avg_resolution = (
+    round(float(resolved["Resolution_Hours"].mean()), 2) if resolved_count else 0.0
+)
+reopened_count = int(filtered["Is_Reopened"].sum())
 
-c1, c2, c3, c4, c5, c6 = st.columns(6)
-c1.metric("Total Tickets", f"{total_tickets:,}")
-c2.metric("Resolved Tickets", f"{resolved_count:,}")
-c3.metric("Open Tickets", f"{open_count:,}")
-c4.metric("Avg Resolution Hrs", f"{avg_res:.2f}h")
-c5.metric("SLA Breach %", f"{sla_breach_pct:.2f}%")
-c6.metric("Reopened Tickets", f"{reopened_count:,}")
+overview, analysis, operations = st.tabs(
+    ["Portfolio overview", "SLA and trends", "Ticket operations"]
+)
 
-st.divider()
+with overview:
+    with st.container(horizontal=True):
+        st.metric("Total tickets", f"{len(filtered):,}", border=True)
+        st.metric("Resolved or closed", f"{resolved_count:,}", border=True)
+        st.metric("Open or in progress", f"{len(unresolved):,}", border=True)
+        st.metric("Average resolution", f"{avg_resolution:.2f}h", border=True)
+        st.metric("SLA breach rate", f"{sla_breach_pct:.2f}%", border=True)
+        st.metric("Reopened tickets", f"{reopened_count:,}", border=True)
 
-BLUE_PALETTE = ["#1B365D", "#2B6CB0", "#63B3ED", "#CBD5E0"]
+    col1, col2 = st.columns(2)
+    with col1:
+        prio_df = (
+            filtered["Priority"]
+            .value_counts()
+            .reindex(priorities, fill_value=0)
+            .rename_axis("Priority")
+            .reset_index(name="Tickets")
+        )
+        with st.container(border=True):
+            st.subheader("Tickets by priority")
+            st.echarts_chart(
+                {
+                    "tooltip": {"trigger": "item"},
+                    "legend": {"bottom": 0},
+                    "dataset": {"source": prio_df},
+                    "series": [
+                        {
+                            "type": "pie",
+                            "radius": ["40%", "70%"],
+                            "encode": {"itemName": "Priority", "value": "Tickets"},
+                        }
+                    ],
+                },
+                height=300,
+                alt="Ticket distribution by priority",
+            )
 
-# Row 1: Priority Donut & Category Bar
-col1, col2 = st.columns(2)
+    with col2:
+        cat_df = (
+            filtered["Ticket_Category"]
+            .value_counts()
+            .rename_axis("Category")
+            .reset_index(name="Tickets")
+            .sort_values("Tickets")
+        )
+        with st.container(border=True):
+            st.subheader("Tickets by category")
+            echarts_bar(
+                cat_df,
+                "Category",
+                "Tickets",
+                "Ticket volume by category",
+                horizontal=True,
+            )
 
-with col1:
-    prio_df = filtered["Priority"].value_counts().reindex(prio_order, fill_value=0).reset_index()
-    prio_df.columns = ["Priority", "Tickets"]
-    fig1 = px.pie(
-        prio_df, names="Priority", values="Tickets", hole=0.5,
-        title="1. Tickets by Priority",
-        color="Priority",
-        color_discrete_map={"Critical": "#1B365D", "High": "#2B6CB0", "Medium": "#63B3ED", "Low": "#CBD5E0"},
+with analysis:
+    col1, col2 = st.columns(2)
+    with col1:
+        month_df = (
+            filtered.groupby("Created_Month", as_index=False)["Ticket_ID"]
+            .count()
+            .rename(columns={"Created_Month": "Month", "Ticket_ID": "Tickets"})
+            .sort_values("Month")
+        )
+        with st.container(border=True):
+            st.subheader("Monthly ticket trend")
+            st.echarts_chart(
+                {
+                    "tooltip": {"trigger": "axis"},
+                    "dataset": {"source": month_df},
+                    "xAxis": {"type": "category"},
+                    "yAxis": {"type": "value"},
+                    "series": [
+                        {
+                            "type": "line",
+                            "smooth": True,
+                            "showSymbol": True,
+                            "encode": {"x": "Month", "y": "Tickets"},
+                        }
+                    ],
+                },
+                height=300,
+                alt="Monthly ticket trend",
+            )
+
+    with col2:
+        sla_df = (
+            resolved["SLA_Status"]
+            .value_counts()
+            .rename_axis("SLA status")
+            .reset_index(name="Tickets")
+        )
+        with st.container(border=True):
+            st.subheader("SLA met versus breached")
+            st.echarts_chart(
+                {
+                    "tooltip": {"trigger": "item"},
+                    "legend": {"bottom": 0},
+                    "dataset": {"source": sla_df},
+                    "series": [
+                        {
+                            "type": "pie",
+                            "radius": ["40%", "70%"],
+                            "encode": {"itemName": "SLA status", "value": "Tickets"},
+                        }
+                    ],
+                },
+                height=300,
+                alt="SLA met and breached ticket counts",
+            )
+
+    avg_df = (
+        resolved.groupby("Priority", as_index=False)["Resolution_Hours"]
+        .mean()
+        .rename(columns={"Resolution_Hours": "Average hours"})
+        .set_index("Priority")
+        .reindex(priorities)
+        .reset_index()
     )
-    st.plotly_chart(fig1, use_container_width=True)
+    with st.container(border=True):
+        st.subheader("Average resolution time by priority")
+        echarts_bar(
+            avg_df,
+            "Priority",
+            "Average hours",
+            "Average resolution time in hours for each priority",
+        )
 
-with col2:
-    cat_df = filtered["Ticket_Category"].value_counts().reset_index()
-    cat_df.columns = ["Category", "Tickets"]
-    fig2 = px.bar(
-        cat_df.sort_values("Tickets"), x="Tickets", y="Category", orientation="h",
-        title="2. Tickets by Category", color_discrete_sequence=["#2B6CB0"],
+with operations:
+    col1, col2 = st.columns(2)
+    with col1:
+        dept_df = (
+            filtered["Department"]
+            .value_counts()
+            .rename_axis("Department")
+            .reset_index(name="Tickets")
+            .sort_values("Tickets")
+        )
+        with st.container(border=True):
+            st.subheader("Tickets by department")
+            echarts_bar(
+                dept_df,
+                "Department",
+                "Tickets",
+                "Ticket volume by department",
+                horizontal=True,
+            )
+
+    with col2:
+        status_df = (
+            filtered["Ticket_Status"]
+            .value_counts()
+            .rename_axis("Status")
+            .reset_index(name="Tickets")
+        )
+        with st.container(border=True):
+            st.subheader("Ticket status distribution")
+            echarts_bar(
+                status_df,
+                "Status",
+                "Tickets",
+                "Distribution of ticket statuses",
+            )
+
+    reopened_df = (
+        filtered.groupby("Ticket_Category", as_index=False)["Is_Reopened"]
+        .sum()
+        .rename(columns={"Ticket_Category": "Category", "Is_Reopened": "Reopened"})
+        .sort_values("Reopened", ascending=False)
     )
-    st.plotly_chart(fig2, use_container_width=True)
+    with st.container(border=True):
+        st.subheader("Reopened tickets by category")
+        echarts_bar(
+            reopened_df,
+            "Category",
+            "Reopened",
+            "Reopened ticket count by category",
+        )
 
-# Row 2: Monthly Trend & SLA Donut
-col3, col4 = st.columns(2)
-
-with col3:
-    month_df = filtered.groupby("Created_Month")["Ticket_ID"].count().reset_index()
-    month_df.columns = ["Month", "Tickets"]
-    fig3 = px.line(
-        month_df.sort_values("Month"), x="Month", y="Tickets", markers=True,
-        title="3. Monthly Ticket Trend", color_discrete_sequence=["#2B6CB0"],
+    st.caption(
+        "Descriptive analysis only. Findings describe the supplied synthetic dataset "
+        "and should not be interpreted as live operational forecasts."
     )
-    st.plotly_chart(fig3, use_container_width=True)
-
-with col4:
-    sla_df = resolved["SLA_Status"].value_counts().reset_index()
-    sla_df.columns = ["SLA_Status", "Tickets"]
-    fig4 = px.pie(
-        sla_df, names="SLA_Status", values="Tickets", hole=0.5,
-        title="4. SLA Met vs Breached (Resolved/Closed)",
-        color="SLA_Status",
-        color_discrete_map={"Met": "#2B6CB0", "Breached": "#D9534F"},
-    )
-    st.plotly_chart(fig4, use_container_width=True)
-
-# Row 3: Department Bar & Avg Resolution by Priority
-col5, col6 = st.columns(2)
-
-with col5:
-    dept_df = filtered["Department"].value_counts().reset_index()
-    dept_df.columns = ["Department", "Tickets"]
-    fig5 = px.bar(
-        dept_df.sort_values("Tickets"), x="Tickets", y="Department", orientation="h",
-        title="5. Department-wise Tickets", color_discrete_sequence=["#1B365D"],
-    )
-    st.plotly_chart(fig5, use_container_width=True)
-
-with col6:
-    avg_df = resolved.groupby("Priority")["Resolution_Hours"].mean().reindex(prio_order).reset_index()
-    avg_df.columns = ["Priority", "Avg_Resolution_Hours"]
-    fig6 = px.bar(
-        avg_df, x="Priority", y="Avg_Resolution_Hours",
-        title="6. Average Resolution Time by Priority (Hours)",
-        color_discrete_sequence=["#2B6CB0"],
-    )
-    st.plotly_chart(fig6, use_container_width=True)
-
-# Row 4: Ticket Status & Reopened Tickets
-col7, col8 = st.columns(2)
-
-with col7:
-    stat_df = filtered["Ticket_Status"].value_counts().reset_index()
-    stat_df.columns = ["Status", "Tickets"]
-    fig7 = px.bar(
-        stat_df, x="Status", y="Tickets",
-        title="7. Ticket Status Distribution", color_discrete_sequence=["#4A90E2"],
-    )
-    st.plotly_chart(fig7, use_container_width=True)
-
-with col8:
-    reop_df = filtered.groupby("Ticket_Category")["Is_Reopened"].sum().reset_index()
-    reop_df.columns = ["Category", "Reopened_Tickets"]
-    fig8 = px.bar(
-        reop_df.sort_values("Reopened_Tickets", ascending=False),
-        x="Category", y="Reopened_Tickets",
-        title="8. Reopened Tickets by Category", color_discrete_sequence=["#2B6CB0"],
-    )
-    st.plotly_chart(fig8, use_container_width=True)
