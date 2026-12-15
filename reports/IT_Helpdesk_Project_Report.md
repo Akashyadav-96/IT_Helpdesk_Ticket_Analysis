@@ -1,176 +1,315 @@
-# IT HELPDESK ANALYTICS
-## IT Help-Desk Ticket Analysis and SLA Dashboard
+# IT Help-Desk Ticket Analysis and SLA Dashboard
 
-**Data Analytics Project Report | Academic Mini-Project**
+**Data Analytics Project Report | Akash Yadav | 15 December 2026**
+
+## Project overview
+
+This project analyzes a six-month synthetic IT help-desk export using Python, Oracle SQL, Power BI specifications, a static GitHub Pages dashboard and a local Streamlit app. It separates raw and cleaned data, documents data-quality decisions, and reports ticket volume, resolution time, SLA performance and reopen activity.
 
 | Project detail | Description |
 |---|---|
-| Project | IT Help-Desk Ticket Analysis |
 | Student | Akash Yadav |
 | Roll No. | 2500320100126 |
 | Programme | B.Tech CSE, 2nd Year (Data Analytics) |
-| Course | Data Analyst |
-| Project role | Data Analyst |
-| Domain | Operations, IT and Supply Chain |
-| Tools | Python, Pandas, NumPy, Matplotlib, Seaborn, Oracle SQL, Power BI, Streamlit |
-| Dataset | Synthetic IT help-desk ticket export |
-| Analysis period | June 2026-November 2026 |
-| Clean dataset | `data/processed/helpdesk_cleaned.csv` |
-| Report date | 15 December 2026 |
-| Dashboard walkthrough | [Watch the same GitHub Pages dashboard (20.1-second video)](helpdesk_dashboard_demo.webm) |
-| GitHub | https://github.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis/tree/main |
-| Live demo (deploy link) | https://akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis/ |
+| Course / role | Data Analyst |
+| Analysis period | June-November 2026 |
+| Source / clean records | 1,015 raw / 990 validated tickets |
+| SLA measure | Calendar hours |
+| PDF generation | ReportLab |
 
-> The dataset is synthetic and is not presented as verified enterprise production data. Reported counts and percentages describe this supplied dataset only.
+> The dataset is synthetic. Results are descriptive and should not be read as live enterprise performance or forecasts.
 
 ## Contents
 
-1. Problem statement and objectives
-2. Project summary and workflow
-3. Requirements summary
-4. Dataset and data quality
-5. Data model
-6. KPI and SQL results
-7. Dashboard pages and interactions
-8. Insights and interpretation
-9. Recommendations
-10. Limitations and future work
+1. [Problem statement and objectives](#1-problem-statement-and-objectives)
+2. [Project summary and workflow](#2-project-summary-and-workflow)
+3. [Requirements summary](#3-requirements-summary)
+4. [Dataset, CSV sample and data dictionary](#4-dataset-csv-sample-and-data-dictionary)
+5. [Data quality issues and cleaning log](#5-data-quality-issues-and-cleaning-log)
+6. [Data model: single-table schema](#6-data-model-single-table-schema)
+7. [SQL analysis results](#7-sql-analysis-results)
+8. [KPIs and charts](#8-kpis-and-charts)
+9. [Dashboard pages and interactions](#9-dashboard-pages-and-interactions)
+10. [Insights and interpretation](#10-insights-and-interpretation)
+11. [Targets, limitations and future work](#11-targets-limitations-and-future-work)
+12. [Links and repository structure](#12-links-and-repository-structure)
 
 ## 1. Problem statement and objectives
 
-Organizations depend on responsive IT support to minimize downtime across operations, supply chain, sales, finance, HR and IT. The project examines ticket volume, resolution time, SLA compliance, reopening behavior and unresolved backlog.
+Support teams need a reliable view of ticket demand, resolution time, SLA compliance and rework. Duplicate records, missing values and invalid timestamps can make operational reports misleading.
+
+This project cleans a synthetic help-desk export and produces consistent descriptive summaries to answer:
+
+- How does ticket volume vary by month, priority, category and department?
+- What share of resolved and closed tickets breach their SLA?
+- How does resolution time vary by priority?
+- How many tickets remain unresolved or are reopened?
+- Which data-quality issues require correction or explicit handling?
 
 | ID | Objective | Measure of completion |
 |---|---|---|
-| O1 | Inspect the ticket export and preserve source fields | 1,015 source records; 19 documented fields |
-| O2 | Produce a separate cleaned analytical copy | 990 validated records |
-| O3 | Describe ticket patterns by priority, category and department | EDA charts and reconciliation tables |
-| O4 | Store the data and run analytical SQL | Oracle tables and analytical views |
-| O5 | Build interactive reporting | Streamlit dashboard and Power BI specifications |
-
-### Business questions
-
-- How are ticket volumes distributed across priority, category and department?
-- What proportion of resolved and closed tickets breach SLA targets?
-- How does average resolution time differ by priority?
-- Which categories generate the most reopened tickets?
-- How can findings be reconciled across Python, SQL and reporting tools?
+| O1 | Inspect and preserve source fields | 1,015 raw rows and 19 documented fields |
+| O2 | Produce a separate cleaned copy | 990 validated ticket rows |
+| O3 | Describe operational patterns | Reconciled KPIs, summaries and charts |
+| O4 | Provide SQL analysis | Oracle schema, views and query scripts |
+| O5 | Present interactive results | GitHub Pages dashboard and local Streamlit app |
 
 ## 2. Project summary and workflow
 
-| Stage | Activity |
-|---|---|
-| 1. Inspect | Load 1,015 raw records and inspect types and missing values |
-| 2. Clean | Remove duplicate or invalid records; retain null values rather than fabricating data |
-| 3. Analyze | Calculate KPIs and priority, category, department and monthly summaries |
-| 4. Store | Create Oracle dimensions and fact tables |
-| 5. Present | Publish Streamlit and Power BI reporting outputs |
-| 6. Reconcile | Compare core counts and SLA calculations across tools |
+| Stage | Activity | Output |
+|---|---|---|
+| Inspect | Review source fields, missing values, duplicates and date order | Source profile |
+| Clean | Remove duplicate IDs and invalid rows; retain missing dates | Cleaned CSV and quality log |
+| Derive | Calculate resolution time, open age, SLA, weekend and reopen fields | Analysis-ready dataset |
+| Analyze | Group by status, month, priority, category and department | KPIs and charts |
+| Query | Define Oracle tables, views and operational queries | SQL scripts |
+| Present | Publish dashboards and report results | GitHub Pages, Streamlit and PDF |
+
+Counts in this report are reproduced from the cleaned CSV using the KPI definitions and SQL logic in the repository. The PDF generator does not connect to a live Oracle database.
 
 ## 3. Requirements summary
 
-| ID | Requirement | Status |
+| ID | Requirement | Evidence / status |
 |---|---|---|
-| FR1 | Load and inspect the source CSV | Implemented |
-| FR2 | Record cleaning decisions and preserve source data | Implemented |
-| FR3 | Produce descriptive charts and executive KPIs | Implemented |
-| FR4 | Create Oracle SQL tables, views and analytical queries | Implemented |
-| FR5 | Provide Power BI DAX measures and dashboard instructions | Implemented |
-| FR6 | Provide an interactive browser dashboard | Implemented |
-| FR7 | Clearly state synthetic-data and SLA limitations | Implemented |
+| FR1 | Load and profile the source CSV | Implemented in the analysis notebook |
+| FR2 | Document cleaning and preserve the source | Raw CSV, processed CSV and quality log |
+| FR3 | Calculate descriptive KPIs and charts | Implemented in analysis outputs |
+| FR4 | Provide relational SQL and analysis queries | Oracle DDL, views and SQL scripts |
+| FR5 | Provide Power BI measures and build instructions | DAX file and dashboard guide |
+| FR6 | Provide interactive browser reporting | GitHub Pages and Streamlit dashboards |
+| FR7 | State synthetic-data and SLA limitations | KPI definitions and project reports |
 
-## 4. Dataset and data quality
+## 4. Dataset, CSV sample and data dictionary
 
-The raw dataset contains 1,015 ticket records across 19 columns. Cleaning produced 990 analytical records.
+The raw export contains 1,015 rows and 19 fields. The sample below shows selected raw fields; `NULL` means the source value is missing.
 
-| Check | Result |
+| Ticket_ID | Department | Category | Priority | Status | Created_Date | Resolution_Hours |
+|---|---|---|---|---|---|---:|
+| TKT-1753 | Operations | Hardware | Low | Closed | 2026-10-22 12:29 | 16.05 |
+| TKT-1520 | Sales | Software | Medium | Resolved | 2026-07-06 01:39 | 2.41 |
+| TKT-1211 | IT | Hardware | Critical | Resolved | 2026-08-08 18:47 | 1.41 |
+
+| Field | Meaning |
 |---|---|
-| Raw records | 1,015 |
-| Duplicate Ticket_ID rows removed | 15 |
-| Invalid records excluded | 10 |
-| Clean records | 990 |
-| Missing Department values | 6; retained as `Unknown` |
-| Missing Assigned_Agent values | 5; retained as `Unassigned` |
-| Closed tickets missing Closed_Date | 10; retained as null |
+| Ticket_ID | Unique ticket identifier |
+| Employee_ID | Submitting employee identifier |
+| Employee_Name | Submitting employee name |
+| Department | Employee department |
+| Ticket_Category | High-level issue category |
+| Ticket_Subcategory | Specific issue type |
+| Priority | Critical, High, Medium or Low |
+| Ticket_Status | Open, In Progress, Resolved or Closed |
+| Created_Date | Ticket creation timestamp |
+| First_Response_Date | First response timestamp, when available |
+| Resolved_Date | Resolution timestamp, when available |
+| Closed_Date | Closure timestamp, when available |
+| Assigned_Team | Responsible support team |
+| Assigned_Agent | Assigned support agent, when available |
+| Reopened_Count | Number of reopen events |
+| SLA_Hours | Priority-based calendar-hour target |
+| Resolution_Hours | Calendar hours from creation to resolution |
+| SLA_Status | Met or Breached for resolved tickets |
+| Feedback_Rating | Employee feedback score, when supplied |
 
-The cleaning process does not fabricate resolution dates or SLA values. Invalid date sequencing and unsupported status or priority values are excluded.
+## 5. Data quality issues and cleaning log
 
-## 5. Data model
+The quality log contains 46 issue records across seven issue types. Issue rows may refer to the same ticket.
 
-The Oracle schema normalizes departments, employees, support agents, tickets and ticket status history.
+| Issue type | Rows | Treatment |
+|---|---:|---|
+| Duplicate Ticket_ID | 15 | Remove duplicate row; retain first record |
+| Missing Closed_Date | 10 | Retain NULL; do not fabricate a date |
+| Missing Department | 6 | Label as `Unknown` |
+| Missing Assigned_Agent | 5 | Label as `Unassigned` |
+| Invalid Priority/Status | 4 | Exclude invalid record |
+| Invalid Created_Date | 3 | Exclude invalid record |
+| Invalid Date Sequence | 3 | Exclude invalid record |
 
-- `DEPARTMENTS`
-- `EMPLOYEES`
-- `SUPPORT_AGENTS`
-- `TICKETS`
-- `TICKET_STATUS_HISTORY`
+**Reconciliation:** 1,015 raw rows - 15 duplicate rows - 10 invalid rows = 990 cleaned tickets. The full ticket-level log is in [data_quality_report.csv](data_quality_report.csv).
 
-Primary and foreign keys establish entity relationships. Priority and ticket status use database constraints where applicable.
+## 6. Data model: single-table schema
 
-## 6. KPIs and SQL results
+The cleaned analytical CSV is a flat table with one row per validated `Ticket_ID`. It contains the 19 source fields plus six derived fields. Oracle scripts separately normalize data for relational storage.
 
-| KPI | Value |
+| Field | Type | Definition |
+|---|---|---|
+| Ticket_ID | Text | Ticket identifier |
+| Employee_ID | Text | Employee identifier |
+| Employee_Name | Text | Employee name |
+| Department | Text | Department; missing values use `Unknown` |
+| Ticket_Category | Text | High-level issue category |
+| Ticket_Subcategory | Text | Specific issue type |
+| Priority | Text | Critical, High, Medium or Low |
+| Ticket_Status | Text | Open, In Progress, Resolved or Closed |
+| Created_Date | Timestamp | Ticket creation time |
+| First_Response_Date | Timestamp | First response time; may be missing |
+| Resolved_Date | Timestamp | Resolution time; may be missing |
+| Closed_Date | Timestamp | Closure time; may be missing |
+| Assigned_Team | Text | Responsible support team |
+| Assigned_Agent | Text | Assigned agent; missing values use `Unassigned` |
+| Reopened_Count | Integer | Number of reopen events |
+| SLA_Hours | Integer | Priority-based target in calendar hours |
+| Resolution_Hours | Decimal | Elapsed hours to resolution; null while unresolved |
+| SLA_Status | Text | Met or Breached |
+| Feedback_Rating | Decimal | Feedback score; may be missing |
+| Open_Age_Hours | Decimal | Ticket age at the 2026-12-01 reference date |
+| Is_Overdue | Boolean | Whether an open ticket exceeded its SLA |
+| Created_Day | Text | Weekday derived from creation date |
+| Is_Weekend | Boolean | Whether creation date is Saturday or Sunday |
+| Is_Reopened | Boolean | True when reopen count is greater than zero |
+| Created_Month | YYYY-MM | Month derived from creation date |
+
+## 7. SQL analysis results
+
+The Oracle scripts cover ticket counts, grouped volume, resolution times, SLA compliance, overdue backlog, reopens and weekend demand. The results below are cross-checked against the cleaned CSV.
+
+| Measure | Result |
 |---|---:|
-| Clean tickets | 990 |
-| Resolved or closed tickets | 825 |
-| Open or in progress tickets | 165 |
-| Average resolution time | 8.86 hours |
-| SLA met count | 635 |
-| SLA breached count | 190 |
-| SLA breach rate | 23.03% |
-| Reopened tickets | 88 |
+| Validated tickets | 990 |
+| Closed | 591 |
+| Resolved | 234 |
+| In Progress | 97 |
+| Open | 68 |
+| Resolved or closed | 825 |
+| Overdue open / in-progress tickets at 2026-12-01 | 165 |
+| Reopened tickets / reopen events | 88 / 118 |
 | Weekend-created tickets | 267 |
+
+### Ticket volume by priority
+
+| Priority | Tickets | Share |
+|---|---:|---:|
+| Critical | 75 | 7.58% |
+| High | 257 | 25.96% |
+| Medium | 409 | 41.31% |
+| Low | 249 | 25.15% |
+
+### Monthly ticket volume
+
+| Month | Tickets |
+|---|---:|
+| 2026-06 | 149 |
+| 2026-07 | 192 |
+| 2026-08 | 155 |
+| 2026-09 | 169 |
+| 2026-10 | 178 |
+| 2026-11 | 147 |
 
 ### SLA performance by priority
 
-| Priority | SLA target | Resolved or closed | Breached | Breach rate | Average resolution |
-|---|---:|---:|---:|---:|---:|
-| Critical | 2 hours | 67 | 23 | 34.33% | 2.09 hours |
-| High | 4 hours | 210 | 57 | 27.14% | 3.66 hours |
-| Medium | 8 hours | 333 | 75 | 22.52% | 6.94 hours |
-| Low | 24 hours | 215 | 35 | 16.28% | 19.04 hours |
+| Priority | Target | Resolved / closed | Met | Breached | Breach rate | Average hours |
+|---|---:|---:|---:|---:|---:|---:|
+| Critical | 2 h | 67 | 44 | 23 | 34.33% | 2.09 |
+| High | 4 h | 210 | 153 | 57 | 27.14% | 3.66 |
+| Medium | 8 h | 333 | 258 | 75 | 22.52% | 6.94 |
+| Low | 24 h | 215 | 180 | 35 | 16.28% | 19.04 |
 
-### Distribution findings
+## 8. KPIs and charts
 
-- Software is the largest category with 230 tickets.
-- Operations is the largest department with 215 tickets.
-- Medium priority is the largest priority group with 409 tickets.
-- 88 tickets are marked as reopened.
-- 267 tickets are created on weekends.
+| KPI | Result |
+|---|---:|
+| Clean tickets | 990 |
+| Resolved or closed | 825 |
+| Open or in progress | 165 |
+| Average resolution time | 8.86 hours |
+| SLA met | 635 |
+| SLA breached | 190 |
+| SLA breach rate | 23.03% |
+| Reopened tickets | 88 (8.89%) |
+| Weekend-created tickets | 267 (26.97%) |
 
-## 7. Dashboard pages and interactions
+SLA breach rate is calculated as breached divided by resolved/closed tickets. Resolution averages exclude unresolved tickets.
 
-The Streamlit dashboard provides three peer views:
+### Portfolio
 
-| Page | Contents |
+![Tickets by priority](charts/01_tickets_by_priority.png)
+
+![Tickets by category](charts/02_tickets_by_category.png)
+
+### SLA and trends
+
+![Monthly ticket trend](charts/03_monthly_ticket_trend.png)
+
+![SLA met versus breached](charts/04_sla_met_vs_breached.png)
+
+![Average resolution time by priority](charts/06_avg_resolution_by_priority.png)
+
+### Operations
+
+![Tickets by department](charts/05_department_tickets.png)
+
+![Ticket status distribution](charts/07_ticket_status_distribution.png)
+
+![Reopened tickets by category](charts/08_reopened_tickets_by_category.png)
+
+## 9. Dashboard pages and interactions
+
+The public [GitHub Pages dashboard](https://akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis/) is a static HTML view with six KPI cards, month/priority/department/category/status slicers, a reset button and eight charts. Selecting November returns 147 tickets; resetting returns the full 990-ticket dataset.
+
+The local Streamlit dashboard (`app.py`) presents the same processed data in three tabs:
+
+| Tab | Contents |
 |---|---|
-| Portfolio overview | Executive KPIs, priority and category summaries |
-| SLA and trends | Monthly volume, SLA status and resolution time |
+| Portfolio overview | KPI cards and priority/category summaries |
+| SLA and trends | Monthly ticket volume, SLA status and average resolution by priority |
 | Ticket operations | Department, status and reopened-ticket analysis |
 
-Global sidebar filters apply month, priority, department, ticket category and status selections. Empty selections are not assumed to mean all records; users can restore defaults by selecting all available values.
+The [20.1-second walkthrough](helpdesk_dashboard_demo.webm) records the public GitHub Pages interface.
 
-## 8. Insights and interpretation
+## 10. Insights and interpretation
 
-- Critical tickets have the highest SLA breach rate: 34.33%.
-- Low-priority tickets have the longest average resolution time: 19.04 hours.
-- Software support is the leading category and may benefit from stronger self-service and documentation.
-- The reopen rate of 8.89% suggests a need for closure verification.
-- Weekend demand represents 26.97% of all tickets.
+- Software is the largest category (230 tickets); Operations is the largest department (215).
+- Medium priority is the largest priority group (409 tickets).
+- Critical tickets have the highest SLA breach rate (34.33%).
+- Low-priority tickets have the longest average resolution time (19.04 hours), against a 24-hour target.
+- 88 tickets were reopened, accounting for 118 reopen events.
+- Weekend demand is 26.97% of the dataset.
 
-These findings are descriptive associations in a synthetic dataset, not causal claims or production forecasts.
+These are descriptive findings from synthetic data, not causal conclusions or production forecasts.
 
-## 9. Recommendations
+## 11. Targets, limitations and future work
 
-1. Add rapid escalation alerts for Critical and High tickets.
-2. Expand knowledge articles and automated checks for Software issues.
-3. Review weekend staffing and on-call coverage.
-4. Add a closure-verification checklist to reduce reopen rates.
-5. Validate required fields and timestamp ordering before the ticketing export reaches analytics.
+### SLA targets
 
-## 10. Limitations and future work
+| Priority | Target |
+|---|---:|
+| Critical | 2 calendar hours |
+| High | 4 calendar hours |
+| Medium | 8 calendar hours |
+| Low | 24 calendar hours |
 
-- The dataset is synthetic rather than verified enterprise ticket data.
-- SLA is measured in calendar hours rather than business hours.
-- The analysis is descriptive and does not provide predictive ticket-risk scores.
-- Future work should integrate live Jira or ServiceNow exports, business-hour calendars and scheduled refreshes.
+### Limitations
+
+- The dataset is synthetic, not a verified enterprise export.
+- SLA time uses calendar hours rather than business-hour schedules.
+- The report is descriptive and does not provide predictive risk scores.
+- SQL scripts are supplied; results here are cross-checked from the cleaned CSV.
+
+### Future work
+
+Integrate a verified Jira or ServiceNow export, apply business-hour SLA calendars, validate fields and timestamp order at ingestion, and schedule refreshes for SQL and dashboard outputs.
+
+## 12. Links and repository structure
+
+| Resource | Location |
+|---|---|
+| GitHub repository | [Akashyadav-96/IT_Helpdesk_Ticket_Analysis](https://github.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis) |
+| Live dashboard | [GitHub Pages](https://akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis/) |
+| Walkthrough video | [GitHub Pages dashboard video](https://github.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis/blob/main/reports/helpdesk_dashboard_demo.webm) |
+| PDF report | [IT_Helpdesk_Project_Report.pdf](IT_Helpdesk_Project_Report.pdf) |
+| Report builder | [build_project_report.py](../build_project_report.py) |
+
+```text
+app.py                  Local Streamlit dashboard
+data/raw/               Original ticket export
+data/processed/         Validated analytical dataset
+notebooks/              Analysis and cleaning notebook
+sql/                    Oracle schema, views and queries
+powerbi/                DAX measures and dashboard guidance
+deploy/                 GitHub Pages dashboard
+reports/charts/         Eight report figures
+reports/                Quality log, summaries, reports and video
+docs/                   Problem statement, KPIs and ER diagram
+```
+
+Rebuild the PDF from the repository root with `python build_project_report.py`.

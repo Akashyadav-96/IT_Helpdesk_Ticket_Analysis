@@ -15,7 +15,7 @@ Organizations depend on responsive IT support to minimize downtime across Operat
 ---
 
 ## 2. Tools & Technologies
-- **Python 3** (`pandas`, `numpy`, `matplotlib`, `seaborn`)
+- **Python 3** (`pandas`, `numpy`, `matplotlib`, `seaborn`, `reportlab`)
 - **Jupyter Notebook** (`notebooks/IT_Helpdesk_Analysis.ipynb`)
 - **Streamlit** interactive ticket analytics dashboard (`app.py`)
 - **Oracle SQL** (`sql/01_create_tables.sql` – `05_create_views.sql`)
