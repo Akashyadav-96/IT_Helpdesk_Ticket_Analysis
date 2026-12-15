@@ -214,6 +214,14 @@ cover_table = table(
                 styles["Body"],
             ),
         ],
+        [
+            "Dashboard walkthrough",
+            Paragraph(
+                '<link href="https://github.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis/blob/main/reports/helpdesk_dashboard_demo.webm">'
+                "Watch or download the 18.8-second video</link>",
+                styles["Body"],
+            ),
+        ],
     ],
     widths=[42 * mm, 111 * mm],
 )

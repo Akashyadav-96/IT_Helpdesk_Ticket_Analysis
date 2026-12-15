@@ -17,6 +17,7 @@
 | Analysis period | June 2026-November 2026 |
 | Clean dataset | `data/processed/helpdesk_cleaned.csv` |
 | Report date | 15 December 2026 |
+| Dashboard walkthrough | [Watch or download the 18.8-second video](helpdesk_dashboard_demo.webm) |
 | GitHub | https://github.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis/tree/main |
 | Live demo (deploy link) | https://akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis/ |
 

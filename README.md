@@ -1,6 +1,6 @@
 # IT Help-Desk Ticket Analysis
 
-A medium-level B.Tech Data Analytics project analyzing IT support operations, ticket resolution efficiency, SLA compliance, and data quality using **Python**, **Oracle SQL**, and **Microsoft Power BI**.
+A medium-level B.Tech Data Analytics project analyzing IT support operations, ticket resolution efficiency, SLA compliance, and data quality using **Python**, **Oracle SQL**, **Microsoft Power BI**, and an interactive **Streamlit** dashboard.
 
 ---
 
@@ -17,6 +17,7 @@ Organizations depend on responsive IT support to minimize downtime across Operat
 ## 2. Tools & Technologies
 - **Python 3** (`pandas`, `numpy`, `matplotlib`, `seaborn`)
 - **Jupyter Notebook** (`notebooks/IT_Helpdesk_Analysis.ipynb`)
+- **Streamlit** interactive ticket analytics dashboard (`app.py`)
 - **Oracle SQL** (`sql/01_create_tables.sql` – `05_create_views.sql`)
 - **Microsoft Power BI** (DAX measures & dashboard design in `powerbi/`)
 - **CSV Dataset** (`data/raw/helpdesk_tickets.csv`, `data/processed/helpdesk_cleaned.csv`)
@@ -29,6 +30,8 @@ IT_Helpdesk_Ticket_Analysis/
 ├── data/
 │   ├── raw/helpdesk_tickets.csv          # Raw synthetic dataset (1,015 rows)
 │   └── processed/helpdesk_cleaned.csv    # Cleaned dataset (990 rows)
+├── deploy/
+│   └── index.html                        # Static dashboard published to GitHub Pages
 ├── notebooks/
 │   └── IT_Helpdesk_Analysis.ipynb        # Executed EDA, cleaning & visualisations
 ├── sql/
@@ -40,7 +43,10 @@ IT_Helpdesk_Ticket_Analysis/
 ├── reports/
 │   ├── data_quality_report.csv          # Log of 46 detected data-quality issues
 │   ├── analysis_summary.txt             # Executive KPI summary
-│   └── IT_Helpdesk_Project_Report.md   # Academic-style project report
+│   ├── IT_Helpdesk_Project_Report.md   # Academic-style project report
+│   ├── IT_Helpdesk_Project_Report.pdf   # Formatted report
+│   ├── helpdesk_dashboard_demo.webm     # Recorded dashboard walkthrough
+│   └── charts/                          # Figures used in the PDF report
 ├── powerbi/
 │   ├── dashboard_measures.dax            # DAX measures matching Python/SQL KPIs
 │   └── dashboard_instructions.md         # Step-by-step Power BI (.pbix) guide
@@ -49,7 +55,9 @@ IT_Helpdesk_Ticket_Analysis/
 │   ├── KPI_Definitions.md                # Standardized KPI & SLA rules
 │   └── ER_Diagram.md                     # Mermaid ER diagram for Oracle schema
 ├── generate_dataset.py                   # Reproducible dataset generator (seed=42)
+├── generate_project_report_pdf.py        # Rebuild the PDF report
 ├── requirements.txt                      # Python dependencies
+├── .gitignore
 └── README.md
 ```
 
@@ -87,6 +95,17 @@ Execute the scripts in order using SQL*Plus or Oracle SQL Developer:
 
 ### C. Power BI Dashboard
 Follow [powerbi/dashboard_instructions.md](powerbi/dashboard_instructions.md) and copy the DAX measures from [powerbi/dashboard_measures.dax](powerbi/dashboard_measures.dax) to build `IT_Helpdesk_Dashboard.pbix`.
+
+### D. Streamlit Dashboard
+After installing the requirements, start the interactive dashboard with:
+```bash
+python -m streamlit run app.py
+```
+
+### Project deliverables
+- [Dashboard walkthrough video](reports/helpdesk_dashboard_demo.webm)
+- [Project report (PDF)](reports/IT_Helpdesk_Project_Report.pdf)
+- [Project report (Markdown)](reports/IT_Helpdesk_Project_Report.md)
 
 ---
 
