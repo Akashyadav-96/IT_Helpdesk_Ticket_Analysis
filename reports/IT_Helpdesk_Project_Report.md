@@ -6,13 +6,18 @@
 | Project detail | Description |
 |---|---|
 | Project | IT Help-Desk Ticket Analysis |
+| Student | Akash Yadav |
+| Roll No. | 2500320100126 |
+| Programme | B.Tech CSE, 2nd Year (Data Analytics) |
+| Course | Data Analyst |
+| Project role | Data Analyst |
 | Domain | Operations, IT and Supply Chain |
-| Programme | B.Tech Data Analytics |
 | Tools | Python, Pandas, NumPy, Matplotlib, Seaborn, Oracle SQL, Power BI, Streamlit |
 | Dataset | Synthetic IT help-desk ticket export |
 | Analysis period | June 2026-November 2026 |
 | Clean dataset | `data/processed/helpdesk_cleaned.csv` |
 | Report date | 15 December 2026 |
+| GitHub | https://github.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis/tree/main |
 | Live dashboard | https://akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis/ |
 
 > The dataset is synthetic and is not presented as verified enterprise production data. Reported counts and percentages describe this supplied dataset only.

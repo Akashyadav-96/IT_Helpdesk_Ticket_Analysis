@@ -14,6 +14,7 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
+from xml.sax.saxutils import escape
 
 
 ROOT = Path(__file__).resolve().parent
@@ -75,10 +76,37 @@ styles.add(
         textColor=colors.HexColor("#1E293B"),
     )
 )
+styles.add(
+    ParagraphStyle(
+        name="TableHeader",
+        parent=styles["Body"],
+        fontName="Helvetica-Bold",
+        textColor=colors.white,
+    )
+)
+styles.add(
+    ParagraphStyle(
+        name="TableCell",
+        parent=styles["Body"],
+        fontSize=8,
+        leading=10,
+    )
+)
 
 
 def table(data, widths=None, header=True):
-    result = Table(data, colWidths=widths, repeatRows=1 if header else 0)
+    formatted_data = []
+    for row_index, row in enumerate(data):
+        formatted_row = []
+        for cell in row:
+            if isinstance(cell, Paragraph):
+                formatted_row.append(cell)
+            else:
+                style = styles["TableHeader"] if header and row_index == 0 else styles["TableCell"]
+                formatted_row.append(Paragraph(escape(str(cell)), style))
+        formatted_data.append(formatted_row)
+
+    result = Table(formatted_data, colWidths=widths, repeatRows=1 if header else 0)
     result.setStyle(
         TableStyle(
             [
@@ -156,15 +184,30 @@ story += [
 cover_table = table(
     [
         ["Project detail", "Description"],
+        ["Student", "Akash Yadav"],
+        ["Roll No.", "2500320100126"],
+        ["Programme", "B.Tech CSE, 2nd Year (Data Analytics)"],
+        ["Course", "Data Analyst"],
+        ["Project role", "Data Analyst"],
         ["Domain", "Operations, IT and Supply Chain"],
         ["Dataset", "Synthetic IT help-desk ticket export"],
         ["Analysis period", "June 2026 - November 2026"],
-        ["Programme", "B.Tech Data Analytics"],
-        ["Tools", "Python, Pandas, NumPy, Oracle SQL, Power BI, Streamlit"],
+        [
+            "Tools",
+            "Python, Pandas, NumPy, Matplotlib, Seaborn, Oracle SQL, Power BI, Streamlit",
+        ],
         ["Clean dataset", "990 validated tickets"],
         ["Report date", "15 December 2026"],
+        [
+            "GitHub",
+            Paragraph(
+                '<link href="https://github.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis/tree/main">'
+                "Akashyadav-96/IT_Helpdesk_Ticket_Analysis</link>",
+                styles["Body"],
+            ),
+        ],
     ],
-    widths=[48 * mm, 105 * mm],
+    widths=[42 * mm, 111 * mm],
 )
 story += [
     cover_table,
@@ -177,8 +220,8 @@ story += [
     ),
     Spacer(1, 8 * mm),
     Paragraph(
-        "Live dashboard: "
-        "https://akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis/",
+        '<link href="https://akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis/">'
+        "Live dashboard: akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis</link>",
         styles["CoverSubtitle"],
     ),
     PageBreak(),
