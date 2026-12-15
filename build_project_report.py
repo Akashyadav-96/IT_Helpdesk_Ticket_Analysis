@@ -26,6 +26,8 @@ MARGIN = 42
 CONTENT_W = PAGE_W - 2 * MARGIN
 TOTAL_PAGES = 16
 BOTTOM_LIMIT = 48
+GITHUB_ROOT = "https://github.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis"
+GITHUB_PAGES = "https://akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis/"
 
 NAVY = colors.HexColor("#1B365D")
 BLUE = colors.HexColor("#2B6CB0")
@@ -220,6 +222,93 @@ def paragraph(text, style=BODY):
     return Paragraph(str(text), style)
 
 
+def web_link(url, label):
+    return paragraph(
+        f'<link href="{escape(url)}">{escape(label)}</link>',
+        LINK_STYLE,
+    )
+
+
+def project_link_rows():
+    links = [
+        ("Repository", GITHUB_ROOT, "Akashyadav-96/IT_Helpdesk_Ticket_Analysis"),
+        ("Live dashboard", GITHUB_PAGES, "GitHub Pages dashboard"),
+        (
+            "Walkthrough video",
+            "https://raw.githubusercontent.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis/main/reports/helpdesk_dashboard_demo.webm",
+            "Play / download video",
+        ),
+        (
+            "PDF report",
+            f"{GITHUB_ROOT}/blob/main/reports/IT_Helpdesk_Project_Report.pdf",
+            "Open the PDF report",
+        ),
+        (
+            "Markdown report",
+            f"{GITHUB_ROOT}/blob/main/reports/IT_Helpdesk_Project_Report.md",
+            "Open the report source",
+        ),
+        (
+            "README",
+            f"{GITHUB_ROOT}/blob/main/README.md",
+            "Project guide",
+        ),
+        (
+            "Raw CSV",
+            "https://raw.githubusercontent.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis/main/data/raw/helpdesk_tickets.csv",
+            "Open raw ticket data",
+        ),
+        (
+            "Cleaned CSV",
+            "https://raw.githubusercontent.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis/main/data/processed/helpdesk_cleaned.csv",
+            "Open cleaned ticket data",
+        ),
+        (
+            "Quality log",
+            "https://raw.githubusercontent.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis/main/reports/data_quality_report.csv",
+            "Open cleaning log",
+        ),
+        (
+            "SQL analyses",
+            f"{GITHUB_ROOT}/tree/main/sql",
+            "Open SQL folder",
+        ),
+        (
+            "Power BI files",
+            f"{GITHUB_ROOT}/tree/main/powerbi",
+            "Open Power BI folder",
+        ),
+        (
+            "Analysis notebook",
+            f"{GITHUB_ROOT}/blob/main/notebooks/IT_Helpdesk_Analysis.ipynb",
+            "Open the notebook",
+        ),
+        (
+            "Project docs",
+            f"{GITHUB_ROOT}/tree/main/docs",
+            "Open documentation folder",
+        ),
+        (
+            "PDF builder",
+            f"{GITHUB_ROOT}/blob/main/build_project_report.py",
+            "build_project_report.py",
+        ),
+    ]
+    rows = [["Resource", "Open link", "Resource", "Open link"]]
+    for index in range(0, len(links), 2):
+        first = links[index]
+        second = links[index + 1]
+        rows.append(
+            [
+                first[0],
+                web_link(first[1], first[2]),
+                second[0],
+                web_link(second[1], second[2]),
+            ]
+        )
+    return rows
+
+
 def draw_paragraph(pdf, text, x, top, width, style=BODY, gap=5):
     item = paragraph(text, style)
     _, height = item.wrap(width, PAGE_H)
@@ -373,6 +462,16 @@ def draw_cover(pdf, data):
         ["Report generated", datetime.now().strftime("%d %B %Y")],
     ]
     y = draw_table(pdf, project_rows, MARGIN, y, [112, CONTENT_W - 112])
+    y = draw_label(pdf, "Project links", MARGIN, y)
+    y = draw_table(
+        pdf,
+        project_link_rows(),
+        MARGIN,
+        y,
+        [68, 187, 68, CONTENT_W - 323],
+        small=True,
+        gap=8,
+    )
     y = draw_label(pdf, "Overview", MARGIN, y, SUBHEADING)
     overview = (
         "This project reviews a six-month synthetic IT help-desk export to describe ticket "
@@ -413,7 +512,9 @@ def draw_cover(pdf, data):
         "<b>Scope note:</b> Ticket records are synthetic. SLA is calculated in calendar "
         "hours; the fixed backlog reference date is 1 December 2026."
     )
-    draw_paragraph(pdf, note, MARGIN, note_y, CONTENT_W, SMALL_NOTE, gap=0)
+    final_y = draw_paragraph(pdf, note, MARGIN, note_y, CONTENT_W, SMALL_NOTE, gap=0)
+    if final_y < BOTTOM_LIMIT:
+        raise ValueError(f"Cover content crossed the footer (y={final_y:.1f}).")
     draw_footer(pdf, 1)
     pdf.showPage()
 
@@ -1096,37 +1197,14 @@ def draw_insights_limits_page(pdf, data):
 
 def draw_links_structure_page(pdf):
     y = start_page(pdf, 16, "12. Links and repository structure", 12)
-    links = [
-        ["Resource", "Location"],
-        [
-            "GitHub repository",
-            paragraph(
-                '<link href="https://github.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis">'
-                "Akashyadav-96/IT_Helpdesk_Ticket_Analysis</link>",
-                LINK_STYLE,
-            ),
-        ],
-        [
-            "Live dashboard",
-            paragraph(
-                '<link href="https://akashyadav-96.github.io/IT_Helpdesk_Ticket_Analysis/">'
-                "GitHub Pages dashboard</link>",
-                LINK_STYLE,
-            ),
-        ],
-        [
-            "Recorded walkthrough",
-            paragraph(
-                '<link href="https://github.com/Akashyadav-96/IT_Helpdesk_Ticket_Analysis/blob/main/reports/helpdesk_dashboard_demo.webm">'
-                "GitHub Pages dashboard video</link>",
-                LINK_STYLE,
-            ),
-        ],
-        ["Raw / cleaned data", "data/raw/helpdesk_tickets.csv; data/processed/helpdesk_cleaned.csv"],
-        ["SQL scripts", "sql/01_create_tables.sql through sql/05_create_views.sql"],
-        ["Report source", "build_project_report.py"],
-    ]
-    y = draw_table(pdf, links, MARGIN, y, [130, CONTENT_W - 130])
+    y = draw_table(
+        pdf,
+        project_link_rows(),
+        MARGIN,
+        y,
+        [68, 187, 68, CONTENT_W - 323],
+        small=True,
+    )
     y = draw_label(pdf, "Repository structure", MARGIN, y)
     structure = [
         ["Path", "Purpose"],
